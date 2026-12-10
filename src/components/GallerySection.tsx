@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useCallback, useRef } from 'react';
+import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Maximize2, X, ChevronLeft, ChevronRight } from 'lucide-react';
 import Image from 'next/image';
@@ -22,11 +22,13 @@ export default function GallerySection({ data }: GallerySectionProps) {
   const [activeTab, setActiveTab] = useState('All');
   const [lightboxImage, setLightboxImage] = useState<GalleryImageType | null>(null);
 
-  const filteredImages = data
-    ? activeTab === 'All'
-      ? data
-      : data.filter((img) => img.category === activeTab)
-    : [];
+  const filteredImages = useMemo(() => {
+    return data
+      ? activeTab === 'All'
+        ? data
+        : data.filter((img) => img.category === activeTab)
+      : [];
+  }, [data, activeTab]);
 
   const lightboxIndex = lightboxImage
     ? filteredImages.findIndex((img) => img._id === lightboxImage._id)

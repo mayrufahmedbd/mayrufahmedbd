@@ -9,7 +9,6 @@ import CurrentActivity from '../models/CurrentActivity';
 import VisitorStats from '../models/VisitorStats';
 
 declare global {
-  // eslint-disable-next-line no-var
   var seedingPromise: Promise<void> | null | undefined;
 }
 
@@ -62,8 +61,8 @@ export async function seedDatabase() {
         });
         console.log('Seeded About collection');
       }
-    } catch (err: any) {
-      if (err.code !== 11000) console.error('Failed to seed About:', err);
+    } catch (err: unknown) {
+      if ((err as { code?: number }).code !== 11000) console.error('Failed to seed About:', err);
     }
 
     // 2. Seed Timeline
@@ -98,8 +97,8 @@ export async function seedDatabase() {
         ]);
         console.log('Seeded Timeline collection');
       }
-    } catch (err: any) {
-      if (err.code !== 11000) console.error('Failed to seed Timeline:', err);
+    } catch (err: unknown) {
+      if ((err as { code?: number }).code !== 11000) console.error('Failed to seed Timeline:', err);
     }
 
     // 3. Seed Skills
@@ -133,8 +132,8 @@ export async function seedDatabase() {
         ]);
         console.log('Seeded Skills collection');
       }
-    } catch (err: any) {
-      if (err.code !== 11000) console.error('Failed to seed Skills:', err);
+    } catch (err: unknown) {
+      if ((err as { code?: number }).code !== 11000) console.error('Failed to seed Skills:', err);
     }
 
     // 4. Seed Current Activities
@@ -147,8 +146,8 @@ export async function seedDatabase() {
         });
         console.log('Seeded CurrentActivity collection');
       }
-    } catch (err: any) {
-      if (err.code !== 11000) console.error('Failed to seed CurrentActivity:', err);
+    } catch (err: unknown) {
+      if ((err as { code?: number }).code !== 11000) console.error('Failed to seed CurrentActivity:', err);
     }
 
     // 5. Seed Visitor Stats
@@ -158,8 +157,8 @@ export async function seedDatabase() {
         await VisitorStats.create({ views: 1 });
         console.log('Seeded VisitorStats collection');
       }
-    } catch (err: any) {
-      if (err.code !== 11000) console.error('Failed to seed VisitorStats:', err);
+    } catch (err: unknown) {
+      if ((err as { code?: number }).code !== 11000) console.error('Failed to seed VisitorStats:', err);
     }
 
     // 6. Seed Projects
@@ -206,8 +205,8 @@ export async function seedDatabase() {
         ]);
         console.log('Seeded Projects collection');
       }
-    } catch (err: any) {
-      if (err.code !== 11000) console.error('Failed to seed Projects:', err);
+    } catch (err: unknown) {
+      if ((err as { code?: number }).code !== 11000) console.error('Failed to seed Projects:', err);
     }
 
     // 7. Seed Blogs
@@ -283,8 +282,8 @@ Always restrict API routes. Serverless functions can be easily spammed, causing 
         ]);
         console.log('Seeded Blogs collection');
       }
-    } catch (err: any) {
-      if (err.code !== 11000) console.error('Failed to seed Blogs:', err);
+    } catch (err: unknown) {
+      if ((err as { code?: number }).code !== 11000) console.error('Failed to seed Blogs:', err);
     }
 
     // 8. Seed Gallery Images
@@ -319,8 +318,8 @@ Always restrict API routes. Serverless functions can be easily spammed, causing 
         ]);
         console.log('Seeded Gallery collection');
       }
-    } catch (err: any) {
-      if (err.code !== 11000) console.error('Failed to seed Gallery:', err);
+    } catch (err: unknown) {
+      if ((err as { code?: number }).code !== 11000) console.error('Failed to seed Gallery:', err);
     }
   };
 

@@ -2,10 +2,9 @@ import { SignJWT, jwtVerify } from 'jose';
 import { NextRequest } from 'next/server';
 import { cookies } from 'next/headers';
 
-const FALLBACK_SECRET = 'f57f2228d59010ac022ebb0d386c68f3a29775a3ea0951a25f968f826361a99f';
-
 function getSecretKey(): Uint8Array {
-  const secret = process.env.JWT_SECRET || FALLBACK_SECRET;
+  const secret = process.env.JWT_SECRET;
+  if (!secret) throw new Error('JWT_SECRET environment variable is not set');
   return new TextEncoder().encode(secret);
 }
 

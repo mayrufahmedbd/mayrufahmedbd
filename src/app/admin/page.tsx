@@ -30,7 +30,7 @@ export default function AdminLoginPage() {
     return () => {
       isMounted = false;
     };
-  }, []);
+  }, [router]);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;

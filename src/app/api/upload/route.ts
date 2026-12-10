@@ -24,8 +24,7 @@ export async function POST(req: NextRequest) {
     const buffer = Buffer.from(arrayBuffer);
 
     // 4. Upload to Cloudinary using upload_stream
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const result: any = await new Promise((resolve, reject) => {
+    const result = await new Promise<{ secure_url: string; public_id: string }>((resolve, reject) => {
       const stream = cloudinary.uploader.upload_stream(
         {
           folder: folder,
@@ -33,7 +32,7 @@ export async function POST(req: NextRequest) {
         },
         (error, uploadResult) => {
           if (error) reject(error);
-          else resolve(uploadResult);
+          else resolve(uploadResult as unknown as { secure_url: string; public_id: string });
         }
       );
       stream.end(buffer);

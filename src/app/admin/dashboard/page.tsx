@@ -1,9 +1,8 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import {
-  ShieldAlert,
   LayoutDashboard,
   User,
   CheckSquare,
@@ -18,11 +17,68 @@ import {
   Trash2,
   Check,
   Upload,
-  Eye,
   RefreshCw,
   Edit2
 } from 'lucide-react';
 import Image from 'next/image';
+// API returns plain JSON (not Mongoose documents), so _id is a string here.
+interface Skill {
+  _id: string;
+  name: string;
+  category: string;
+  level: number;
+}
+
+interface Project {
+  _id: string;
+  title: string;
+  description: string;
+  imageUrl: string;
+  tech: string[];
+  githubUrl: string;
+  liveUrl: string;
+  order: number;
+}
+
+interface Blog {
+  _id: string;
+  title: string;
+  slug: string;
+  content: string;
+  tags: string[];
+  coverImage: string;
+  views: number;
+  published: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+interface TimelineItem {
+  _id: string;
+  period: string;
+  title: string;
+  description: string;
+  order: number;
+}
+
+interface GalleryImage {
+  _id: string;
+  title: string;
+  category: string;
+  imageUrl: string;
+  order: number;
+}
+
+interface Message {
+  _id: string;
+  name: string;
+  phone: string;
+  email: string;
+  topic: string;
+  message: string;
+  read: boolean;
+  createdAt: string;
+}
 
 type Tab =
   | 'analytics'
@@ -69,13 +125,13 @@ export default function AdminDashboard() {
     twitterUrl: '',
   });
 
-  const [skills, setSkills] = useState<any[]>([]);
-  const [projects, setProjects] = useState<any[]>([]);
-  const [blogs, setBlogs] = useState<any[]>([]);
-  const [timelineItems, setTimelineItems] = useState<any[]>([]);
-  const [galleryImages, setGalleryImages] = useState<any[]>([]);
+  const [skills, setSkills] = useState<Skill[]>([]);
+  const [projects, setProjects] = useState<Project[]>([]);
+  const [blogs, setBlogs] = useState<Blog[]>([]);
+  const [timelineItems, setTimelineItems] = useState<TimelineItem[]>([]);
+  const [galleryImages, setGalleryImages] = useState<GalleryImage[]>([]);
   const [activities, setActivities] = useState({ learning: [] as string[], goals: [] as string[] });
-  const [messages, setMessages] = useState<any[]>([]);
+  const [messages, setMessages] = useState<Message[]>([]);
 
   // Form input states
   const [newSkill, setNewSkill] = useState({ name: '', category: 'Programming', level: 80 });
@@ -113,34 +169,7 @@ export default function AdminDashboard() {
 
   const [uploadLoading, setUploadLoading] = useState(false);
 
-  // Authenticate session and fetch all records
-  useEffect(() => {
-    const initDashboard = async () => {
-      try {
-        const authRes = await fetch('/api/auth/check', { cache: 'no-store' });
-        const authJson = await authRes.json();
-        if (!authJson.authenticated) {
-          router.replace('/admin');
-          return;
-        }
-
-        // Fetch dashboard records without redirecting on record fetch errors
-        try {
-          await refreshAllData();
-        } catch (dataErr) {
-          console.error('Failed to load dashboard data:', dataErr);
-        } finally {
-          setLoading(false);
-        }
-      } catch (err) {
-        console.error('Auth verification error:', err);
-        router.replace('/admin');
-      }
-    };
-    initDashboard();
-  }, []);
-
-  const refreshAllData = async () => {
+  const refreshAllData = useCallback(async () => {
     try {
       const [
         statsRes,
@@ -198,7 +227,38 @@ export default function AdminDashboard() {
     } catch (err) {
       console.error('Failed to load dashboard data:', err);
     }
-  };
+  }, []);
+
+  // Authenticate session and fetch all records
+  useEffect(() => {
+    let isMounted = true;
+    const initDashboard = async () => {
+      try {
+        const authRes = await fetch('/api/auth/check', { cache: 'no-store' });
+        const authJson = await authRes.json();
+        if (!authJson.authenticated) {
+          router.replace('/admin');
+          return;
+        }
+
+        // Fetch dashboard records without redirecting on record fetch errors
+        try {
+          await refreshAllData();
+        } catch (dataErr) {
+          console.error('Failed to load dashboard data:', dataErr);
+        } finally {
+          if (isMounted) setLoading(false);
+        }
+      } catch (err) {
+        console.error('Auth verification error:', err);
+        router.replace('/admin');
+      }
+    };
+    initDashboard();
+    return () => {
+      isMounted = false;
+    };
+  }, [refreshAllData, router]);
 
   const handleLogout = async () => {
     try {
@@ -1189,7 +1249,7 @@ export default function AdminDashboard() {
                   <label className="text-xs font-mono uppercase text-gray-400">Milestone Stage</label>
                   <select
                     value={newTimeline.period}
-                    onChange={(e) => setNewTimeline({ ...newTimeline, period: e.target.value as any })}
+                    onChange={(e) => setNewTimeline({ ...newTimeline, period: e.target.value })}
                     className="p-3 bg-gray-950 border border-gray-800 rounded-xl focus:border-blue-500 focus:outline-none"
                   >
                     <option value="Beginning">Beginning</option>
@@ -1286,7 +1346,7 @@ export default function AdminDashboard() {
                   <label className="text-xs font-mono uppercase text-gray-400">Category</label>
                   <select
                     value={newGallery.category}
-                    onChange={(e) => setNewGallery({ ...newGallery, category: e.target.value as any })}
+                    onChange={(e) => setNewGallery({ ...newGallery, category: e.target.value })}
                     className="p-3 bg-gray-950 border border-gray-800 rounded-xl focus:border-blue-500 focus:outline-none"
                   >
                     <option value="Profile">Profile</option>
